@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SpamGuard AI{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow"><span class="eyebrow-line"></span> INTELLIGENT MESSAGE SECURITY</div>
+  <h1>Good messages.<br><span>Bad messages.</span> Know the difference.</h1>
+  <p class="hero-copy">Check suspicious texts in seconds with a machine-learning model trained to spot spam patterns.</p>
+</section>
+
+{% if not model_ready %}
+<div class="notice notice-warning"><strong>Model not trained yet.</strong> In the VS Code terminal run <code>python train_model.py</code>, then restart the app.</div>
+{% endif %}
+
+<section class="dashboard-grid">
+  <div class="panel analyzer-panel">
+    <div class="panel-heading">
+      <div><div class="panel-kicker">MESSAGE SCANNER</div><h2>Analyze a message</h2></div>
+      <span class="secure-pill"><span class="status-dot"></span> Local analysis</span>
+    </div>
+    <label class="field-label" for="messageInput">PASTE YOUR SMS OR TEXT MESSAGE</label>
+    <div class="input-wrap">
+      <textarea id="messageInput" maxlength="2000" placeholder="Example: Congratulations! You have won a free prize. Click here to claim..."></textarea>
+      <div class="input-meta"><span id="charCount">0 / 2,000</span><button class="text-button" id="clearInput" type="button">Clear text</button></div>
+    </div>
+    <div class="sample-row">
+      <span class="sample-label">TRY AN EXAMPLE</span>
+      <button class="sample-chip" data-sample="Congratulations! You have won a £1,000 gift card. Click this link now to claim your prize!">Possible spam</button>
+      <button class="sample-chip" data-sample="Hey, are we still meeting for lunch tomorrow?">Normal text</button>
+    </div>
+    <button class="analyze-button" id="analyzeButton" {% if not model_ready %}disabled{% endif %}>
+      <span class="button-icon">✦</span><span>Analyze message</span><span class="button-arrow">→</span>
+    </button>
+    <div class="result-card hidden" id="resultCard" aria-live="polite">
+      <div class="result-top"><span class="result-symbol" id="resultSymbol">✓</span><div><div class="result-overline">ANALYSIS RESULT</div><h3 id="resultTitle">Likely safe</h3></div><span class="result-tag" id="resultTag">HAM</span></div>
+      <p id="resultDescription"></p>
+      <div class="confidence-row"><span>Model confidence</span><strong id="confidenceValue">0%</strong></div>
+      <div class="confidence-track"><div id="confidenceBar"></div></div>
+      <div class="result-footnote">Confidence is the model's estimated probability, not a guarantee.</div>
+    </div>
+    <div class="error-message hidden" id="errorMessage" role="alert"></div>
+  </div>
+
+  <aside class="side-column">
+    <div class="panel model-panel">
+      <div class="panel-kicker">MODEL STATUS</div>
+      <div class="model-status-row"><span class="model-icon">◈</span><span class="model-ready">{% if model_ready %}Model ready{% else %}Model missing{% endif %}</span><span class="live-indicator"></span></div>
+      <p>TF-IDF feature extraction<br>Multinomial Naive Bayes classifier</p>
+      <a class="subtle-link" href="{{ url_for('about') }}">Explore the ML pipeline <span>↗</span></a>
+    </div>
+    <div class="stats-card">
+      <div class="stats-title">YOUR SCAN ACTIVITY <span>ALL TIME</span></div>
+      <div class="stat-main"><strong id="totalScans">{{ stats.total }}</strong><span>messages analyzed</span></div>
+      <div class="stat-split">
+        <div><span class="stat-dot spam-dot"></span><strong id="spamCount">{{ stats.spam }}</strong><small>Spam</small></div>
+        <div><span class="stat-dot ham-dot"></span><strong id="hamCount">{{ stats.ham }}</strong><small>Ham</small></div>
+      </div>
+      <div class="stat-bar"><span id="spamBar" style="width:{{ (stats.spam / stats.total * 100) if stats.total else 0 }}%"></span></div>
+    </div>
+    <div class="privacy-note"><span class="privacy-icon">⌑</span><div><strong>Privacy-minded by design</strong><p>Scans are stored in a local SQLite database on this computer. Avoid entering sensitive personal information.</p></div></div>
+  </aside>
+</section>
+
+<section class="history-section">
+  <div class="section-heading"><div><div class="panel-kicker">RECENT ACTIVITY</div><h2>Scan history</h2></div><div class="history-actions"><a class="outline-button" href="/api/history/export">↓ Export CSV</a><button class="outline-button danger-outline" id="clearHistory">Clear history</button></div></div>
+  <div class="history-table-wrap">
+    <table class="history-table"><thead><tr><th>MESSAGE</th><th>CLASSIFICATION</th><th>CONFIDENCE</th><th>TIME</th></tr></thead>
+    <tbody id="historyBody">
+    {% for row in stats.recent %}
+      <tr><td class="message-cell" title="{{ row.message }}">{{ row.message }}</td><td><span class="classification {{ row.prediction }}">{{ 'SPAM' if row.prediction == 'spam' else 'HAM' }}</span></td><td>{{ '%.1f'|format(row.confidence) }}%</td><td class="time-cell">{{ row.created_at }}</td></tr>
+    {% else %}
+      <tr class="empty-row" id="emptyHistory"><td colspan="4"><span class="empty-icon">⌁</span><strong>No scans yet</strong><small>Your analyzed messages will appear here.</small></td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+</section>
+<div class="disclaimer">SpamGuard AI is an educational demonstration. Always verify suspicious messages independently; a “ham” result does not guarantee that a message or link is safe.</div>
+{% endblock %}

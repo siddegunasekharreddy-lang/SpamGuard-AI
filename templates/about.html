@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}How it works · SpamGuard AI{% endblock %}
+{% block content %}
+<section class="hero about-hero">
+  <div class="eyebrow"><span class="eyebrow-line"></span> BEHIND THE DETECTION</div>
+  <h1>How the <span>AI works.</span></h1>
+  <p class="hero-copy">SpamGuard AI is a supervised text-classification project. It learns patterns from examples labelled as spam or ham.</p>
+</section>
+<section class="about-grid">
+  <article class="panel about-card"><div class="step-number">01</div><div class="panel-kicker">DATASET</div><h2>Learn from examples</h2><p>The UCI SMS Spam Collection contains real SMS examples labelled as <b>spam</b> or <b>ham</b>. The training script downloads it when needed.</p></article>
+  <article class="panel about-card"><div class="step-number">02</div><div class="panel-kicker">FEATURE EXTRACTION</div><h2>TF-IDF</h2><p>Term Frequency–Inverse Document Frequency converts message text into numerical features. Unigrams and bigrams help represent individual words and short phrases.</p></article>
+  <article class="panel about-card"><div class="step-number">03</div><div class="panel-kicker">CLASSIFICATION</div><h2>Naive Bayes</h2><p>Multinomial Naive Bayes learns how features relate to the two message classes and estimates the most likely class for a new message.</p></article>
+  <article class="panel about-card"><div class="step-number">04</div><div class="panel-kicker">EVALUATION</div><h2>Measure performance</h2><p>The training script holds out a stratified test set and reports accuracy, precision, recall, F1-score, and a confusion matrix.</p></article>
+</section>
+<section class="panel pipeline-panel">
+  <div class="panel-kicker">END-TO-END PIPELINE</div><h2>From raw text to a prediction</h2>
+  <div class="pipeline">
+    <div><span>1</span><strong>SMS text</strong><small>Input message</small></div><i>→</i>
+    <div><span>2</span><strong>TF-IDF</strong><small>Text features</small></div><i>→</i>
+    <div><span>3</span><strong>Naive Bayes</strong><small>Classifier</small></div><i>→</i>
+    <div><span>4</span><strong>Spam / Ham</strong><small>Prediction</small></div>
+  </div>
+</section>
+<div class="notice notice-warning about-warning"><strong>Know the limitations.</strong> This is a learning project, not a production security service. Dataset bias, new scam tactics, language differences, and context can affect predictions. Confidence scores are not guarantees.</div>
+{% endblock %}
